@@ -1,21 +1,122 @@
+
 // use prisma-8
 
-model User {
-  id        Int                @id @default(autoincrement())
-  email     String             @unique
-  username  String?
-  name      String?
-  posts     Post[]
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+enum Role {
+  USER
+  ADMIN
 }
 
-model Post {
-  id        Int                @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User               @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+enum TokenType {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+model Category {
+  id          String    @id @onCreate(uuid())
+  name        String
+  slug        String    @unique
+  description String?
+  isActive    Boolean   @default(true)
+  deletedAt   DateTime?
+
+  products    Product[]
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime   @onCreate(now())
+}
+
+model Product {
+  id          String           @id @onCreate(uuid())
+  categoryId  String
+  name        String
+  slug        String           @unique
+  description String?
+  isActive    Boolean          @default(true)
+  deletedAt   DateTime?
+
+  category    Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  variants    ProductVariant[]
+  images      ProductImage[]
+
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime          @onCreate(now())
+
+  @@index([categoryId])
+}
+
+model ProductImage {
+  id          String    @id @onCreate(uuid())
+  productId   String
+  url         String
+  publicId    String    @unique
+  isPrimary   Boolean   @default(false)
+  position    Int       @default(0)
+  deletedAt   DateTime?
+
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime   @onCreate(now())
+
+  @@index([productId])
+  @@index([productId, position])
+}
+
+model ProductVariant {
+  id          String   @id @onCreate(uuid())
+  productId   String
+  name        String
+  sku         String   @unique
+  price       Decimal(precision: 10, scale: 2)
+  stock       Int      @default(0)
+  isActive    Boolean  @default(true)
+  deletedAt   DateTime?
+
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime  @onCreate(now())
+
+  @@index([productId])
+}
+
+model User {
+  id               String   @id @onCreate(uuid())
+  name             String
+  email            String   @unique
+  password         String
+  tokenVersion     Int      @default(0)
+
+  is_active        Boolean  @default(true)
+  email_verified   Boolean  @default(false)
+  email_verified_at DateTime?
+
+  role             Role     @default(USER)
+
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime  @onCreate(now())
+
+  tokens           EmailToken[]
+
+  @@index([email])
+}
+
+model EmailToken {
+  id        String     @id @onCreate(uuid())
+  userId    String
+  type      TokenType
+  token     String    @unique
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  user User @relation(
+    "UserEmailTokens",
+    fields: [userId],
+    references: [id],
+    onDelete: Cascade,
+    map: "EmailToken_userId_fkey"
+  )
+
+  @@index([token])
+  @@index([userId, type])
 }
