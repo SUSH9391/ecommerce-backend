@@ -4,9 +4,9 @@ import morgan from "morgan";
 import type { Request, Response, NextFunction } from "express";
 import swaggerUi from "swagger-ui-express";
 
-import authRoutes from "./modules/auth/auth.routes.js";
-import categoriesRoutes from "./modules/categories/categories.routes.js";
-import { swaggerSpec } from "./docs/swagger.js";
+//import authRoutes from "./modules/auth/auth.routes.js";
+//import categoriesRoutes from "./modules/categories/categories.routes.js";
+//import { swaggerSpec } from "./docs/swagger.js";
 
 const app = express();
 
@@ -33,9 +33,9 @@ app.get("/", (_req, res) => {
   res.redirect("/docs");
 });
 
-app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+//app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
-app.use("/auth", authRoutes);
-app.use("/categories", categoriesRoutes);
+///app.use("/auth", authRoutes);
+//app.use("/categories", categoriesRoutes);
 
 export default app;
