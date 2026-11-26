@@ -1,1 +1,2 @@
 #### whenever we start to code this project we are always supposed to setup the app.ts the main file where we can check if our npm app can connect to the database
+#### you might wonder why there is another schema called auth.schema.ts prisma/contract.prisma is a database schema where it only tells the database relations primary key and forigen key but your auth.schema.ts tells - defined incoming http request validation checks if passwords have uppercase letteres matching confirmPassword , verify vali email syntaz string trimming before the data touches the database 
